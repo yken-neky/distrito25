@@ -1,6 +1,7 @@
 import { MotionConfig } from 'motion/react'
 
 import { Footer, Nav } from './components/Layout'
+import { CartProvider } from './lib/cart'
 import { Home } from './pages/Home'
 import { MenuPage } from './pages/Menu'
 
@@ -10,9 +11,11 @@ const page = path === '/menu' ? 'menu' : 'home'
 export function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <Nav page={page} />
-      <main id="contenido">{page === 'menu' ? <MenuPage /> : <Home />}</main>
-      <Footer />
+      <CartProvider>
+        <Nav page={page} />
+        <main id="contenido">{page === 'menu' ? <MenuPage /> : <Home />}</main>
+        <Footer />
+      </CartProvider>
     </MotionConfig>
   )
 }

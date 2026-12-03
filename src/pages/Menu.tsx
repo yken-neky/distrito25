@@ -1,9 +1,11 @@
-import { ArrowRight, ArrowUpRight, Clock, MapPin, UtensilsCrossed } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Clock, MapPin, Plus, UtensilsCrossed } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 
 import { ButtonLink } from '../components/Button'
+import { CartWidget } from '../components/Cart'
 import { Reveal } from '../components/Display'
 import { SITE } from '../data'
+import { useCart } from '../lib/cart'
 import { cx } from '../lib/hooks'
 import { MENU_COUNT, MENU_SECTIONS, money, type MenuItem } from '../menu'
 
@@ -11,6 +13,9 @@ import { MENU_COUNT, MENU_SECTIONS, money, type MenuItem } from '../menu'
 // Tarjeta de producto
 
 function ItemCard({ item }: { item: MenuItem }) {
+  const { add, qtyOf } = useCart()
+  const qty = qtyOf(item.slug)
+
   return (
     <article className="group flex flex-col rounded-[var(--radius-md)] border bg-white p-3 transition-[box-shadow,transform] duration-[var(--duration-base)] ease-[var(--ease-out)] hover:-translate-y-1 hover:shadow-[var(--shadow-card)]">
       <div className="relative aspect-square overflow-hidden rounded-[var(--radius-sm)] bg-card-2">
@@ -27,6 +32,19 @@ function ItemCard({ item }: { item: MenuItem }) {
             <img src="/images/distrito/logo.svg" alt="" className="size-[52%] opacity-40" />
           </div>
         )}
+        {qty > 0 && (
+          <span className="absolute top-2 left-2 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-sun px-1.5 text-[12px] font-bold text-ink tabular-nums">
+            {qty}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={() => add(item)}
+          aria-label={`Agregar ${item.name} al pedido`}
+          className="round absolute right-2 bottom-2 inline-flex h-9 items-center gap-1.5 rounded-full bg-forest px-3 text-[13px] font-medium text-white shadow-[0_8px_18px_-10px_rgb(0_0_0/0.9)] transition-colors hover:bg-leaf active:scale-95"
+        >
+          <Plus className="size-4" aria-hidden /> Agregar
+        </button>
       </div>
       <div className="mt-3 flex items-start justify-between gap-2">
         <h3 className="text-[15px] leading-snug font-semibold">{item.name}</h3>
@@ -173,6 +191,8 @@ export function MenuPage() {
           </div>
         </div>
       </section>
+
+      <CartWidget />
     </>
   )
 }
