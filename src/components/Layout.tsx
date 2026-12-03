@@ -1,7 +1,8 @@
-import { ArrowUpRight, Clock, Mail, MapPin, Menu as MenuIcon, UtensilsCrossed, X } from 'lucide-react'
+import { ArrowUpRight, Clock, Mail, MapPin, Menu as MenuIcon, ShoppingBag, UtensilsCrossed, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { FOOTER, NAV, SITE } from '../data'
+import { useCart } from '../lib/cart'
 import { cx } from '../lib/hooks'
 import { ButtonLink } from './Button'
 import { Logo } from './Display'
@@ -9,6 +10,7 @@ import { Logo } from './Display'
 export function Nav({ page = 'home' }: { page?: 'home' | 'menu' }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const { count, openCart } = useCart()
   // En la página de menú los enlaces llevan de vuelta a la portada.
   const base = page === 'menu' ? '/' : ''
 
@@ -51,6 +53,19 @@ export function Nav({ page = 'home' }: { page?: 'home' | 'menu' }) {
           ))}
         </nav>
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={openCart}
+            aria-label={count > 0 ? `Abrir el carrito: ${count} ${count === 1 ? 'producto' : 'productos'}` : 'Abrir el carrito'}
+            className="round relative inline-flex size-10 items-center justify-center rounded-full border-[1.5px] border-white/45 text-white transition-colors hover:bg-white hover:text-forest"
+          >
+            <ShoppingBag className="size-5" aria-hidden />
+            {count > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-sun text-[11px] font-bold text-ink tabular-nums">
+                {count}
+              </span>
+            )}
+          </button>
           <ButtonLink
             href="/menu"
             aria-current={page === 'menu' ? 'page' : undefined}

@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Check, Clock, Flame, Leaf, Mail, MapPin, Sun, UtensilsCrossed } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Clock, Flame, Leaf, Mail, MapPin, Plus, Sun, UtensilsCrossed } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useState, type ReactNode } from 'react'
 
@@ -20,6 +20,7 @@ import {
   type CategoryId,
   type Dish,
 } from '../data'
+import { useCart } from '../lib/cart'
 import { cx } from '../lib/hooks'
 
 const money = (n: number) => `${n.toLocaleString('es-ES')} $`
@@ -171,6 +172,8 @@ function Story() {
 // Platos
 
 function DishCard({ dish }: { dish: Dish }) {
+  const { add, qtyOf } = useCart()
+  const qty = qtyOf(dish.slug)
   const isFavorite = dish.tags.includes('favorito')
   const tags = dish.tags.filter((t) => t !== 'favorito')
   return (
@@ -188,6 +191,19 @@ function DishCard({ dish }: { dish: Dish }) {
             <Badge tone="sun">Favorito</Badge>
           </span>
         )}
+        {qty > 0 && (
+          <span className="absolute top-3 right-3 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-forest px-1.5 text-[12px] font-bold text-white tabular-nums">
+            {qty}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={() => add({ slug: dish.slug, name: dish.name, price: dish.price, photo: dish.photo })}
+          aria-label={`Agregar ${dish.name} al pedido`}
+          className="round absolute right-2 bottom-2 inline-flex h-9 items-center gap-1.5 rounded-full bg-forest px-3 text-[13px] font-medium text-white shadow-[0_8px_18px_-10px_rgb(0_0_0/0.9)] transition-colors hover:bg-leaf active:scale-95"
+        >
+          <Plus className="size-4" aria-hidden /> Agregar
+        </button>
       </div>
       <div className="mt-4 flex items-start justify-between gap-3">
         <h3 className="text-[18px] leading-snug font-semibold">{dish.name}</h3>

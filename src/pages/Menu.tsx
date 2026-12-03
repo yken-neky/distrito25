@@ -2,7 +2,6 @@ import { ArrowRight, ArrowUpRight, Clock, MapPin, Plus, UtensilsCrossed } from '
 import { useEffect, useState, type ReactNode } from 'react'
 
 import { ButtonLink } from '../components/Button'
-import { CartWidget } from '../components/Cart'
 import { Reveal } from '../components/Display'
 import { SITE } from '../data'
 import { useCart } from '../lib/cart'
@@ -191,8 +190,6 @@ export function MenuPage() {
           </div>
         </div>
       </section>
-
-      <CartWidget />
     </>
   )
 }

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
-import type { MenuItem } from '../menu'
+
 
 export interface CartLine {
   slug: string
@@ -9,6 +9,15 @@ export interface CartLine {
   unit: string
   photo: string
   qty: number
+}
+
+/** Lo mínimo para agregar algo al carrito: sirve tanto para /menu como para la portada. */
+export interface CartInput {
+  slug: string
+  name: string
+  price: number
+  photo: string
+  unit?: string
 }
 
 export const MAX_QTY = 99
@@ -53,18 +62,22 @@ interface CartContextValue {
   items: CartLine[]
   count: number
   total: number
+  open: boolean
   qtyOf: (slug: string) => number
-  add: (item: MenuItem) => void
+  add: (item: CartInput) => void
   inc: (slug: string) => void
   dec: (slug: string) => void
   remove: (slug: string) => void
   clear: () => void
+  openCart: () => void
+  closeCart: () => void
 }
 
 const CartContext = createContext<CartContextValue | null>(null)
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartLine[]>(readStored)
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
     try {
@@ -74,11 +87,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [items])
 
-  const add = useCallback((item: MenuItem) => {
+  const add = useCallback((item: CartInput) => {
     setItems((prev) => {
       const found = prev.find((l) => l.slug === item.slug)
       if (found) return prev.map((l) => (l.slug === item.slug ? { ...l, qty: clampQty(l.qty + 1) } : l))
-      return [...prev, { slug: item.slug, name: item.name, price: item.price, unit: item.unit, photo: item.photo, qty: 1 }]
+      return [...prev, { slug: item.slug, name: item.name, price: item.price, unit: item.unit ?? '', photo: item.photo, qty: 1 }]
     })
   }, [])
 
@@ -103,14 +116,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
       items,
       count,
       total,
+      open,
       qtyOf: (slug) => items.find((l) => l.slug === slug)?.qty ?? 0,
       add,
       inc,
       dec,
       remove,
       clear,
+      openCart: () => setOpen(true),
+      closeCart: () => setOpen(false),
     }
-  }, [items, add, inc, dec, remove, clear])
+  }, [items, open, add, inc, dec, remove, clear])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

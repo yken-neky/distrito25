@@ -35,15 +35,14 @@ function Toast({ text, title }: { text: string; title: string }) {
 // Carrito: botón flotante, panel y toast de pago
 
 export function CartWidget() {
-  const { items, count, total, inc, dec, remove, clear } = useCart()
-  const [open, setOpen] = useState(false)
+  const { items, count, total, open, openCart, closeCart, inc, dec, remove, clear } = useCart()
   const [toast, setToast] = useState(false)
   const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Escape') closeCart()
     }
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
@@ -52,7 +51,7 @@ export function CartWidget() {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
-  }, [open])
+  }, [open, closeCart])
 
   useEffect(() => {
     if (!toast) return
@@ -70,7 +69,7 @@ export function CartWidget() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            onClick={() => setOpen(true)}
+            onClick={openCart}
             aria-label={`Ver el pedido: ${count} ${count === 1 ? 'producto' : 'productos'}, total ${money(total)}`}
             className="round fixed right-4 bottom-4 z-40 inline-flex h-14 items-center gap-3 rounded-full bg-forest pr-5 pl-4 text-white shadow-[var(--shadow-float)] transition-colors hover:bg-forest-2 sm:right-6 sm:bottom-6"
           >
@@ -92,7 +91,7 @@ export function CartWidget() {
             <motion.button
               type="button"
               aria-label="Cerrar el pedido"
-              onClick={() => setOpen(false)}
+              onClick={closeCart}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -120,7 +119,7 @@ export function CartWidget() {
                 <button
                   ref={closeRef}
                   type="button"
-                  onClick={() => setOpen(false)}
+                  onClick={closeCart}
                   aria-label="Cerrar el pedido"
                   className="round flex size-10 shrink-0 items-center justify-center rounded-full bg-card text-ink transition-colors hover:bg-card-2"
                 >
@@ -135,7 +134,7 @@ export function CartWidget() {
                   <p className="mt-2 max-w-[280px] text-[15px] leading-relaxed text-muted">
                     Toca «Agregar» en cualquier plato de la carta y aparecerá aquí.
                   </p>
-                  <Button variant="outline" className="mt-6" onClick={() => setOpen(false)}>
+                  <Button variant="outline" className="mt-6" onClick={closeCart}>
                     Seguir viendo la carta
                   </Button>
                 </div>
