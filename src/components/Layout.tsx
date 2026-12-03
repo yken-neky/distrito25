@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 
 import { FOOTER, NAV, SITE } from '../data'
 import { useCart } from '../lib/cart'
+import { money } from '../menu'
 import { cx } from '../lib/hooks'
 import { ButtonLink } from './Button'
 import { Logo } from './Display'
@@ -10,7 +11,7 @@ import { Logo } from './Display'
 export function Nav({ page = 'home' }: { page?: 'home' | 'menu' }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const { count, openCart } = useCart()
+  const { count, total, openCart } = useCart()
   // En la página de menú los enlaces llevan de vuelta a la portada.
   const base = page === 'menu' ? '/' : ''
 
@@ -37,9 +38,9 @@ export function Nav({ page = 'home' }: { page?: 'home' | 'menu' }) {
       <a href="#contenido" className="sr-only rounded-full bg-sun px-4 py-2 text-ink focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50">
         Ir al contenido
       </a>
-      <div className="container-page flex h-[84px] items-center justify-between gap-6">
+      <div className="container-page flex h-16 items-center justify-between gap-3 sm:h-[84px] sm:gap-6">
         <a href={page === 'menu' ? '/' : '#inicio'} aria-label="Distrito 25, inicio" className="rounded-[10px]">
-          <Logo />
+          <Logo className="size-12 sm:size-16" />
         </a>
         <nav aria-label="Principal" className="hidden items-center gap-8 lg:flex">
           {NAV.map((n) => (
@@ -90,7 +91,7 @@ export function Nav({ page = 'home' }: { page?: 'home' | 'menu' }) {
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <button type="button" aria-label="Cerrar menú" onClick={() => setOpen(false)} className="absolute inset-0 bg-scrim/70" />
-          <div className="absolute inset-x-3 top-3 rounded-[var(--radius-lg)] bg-white p-5 shadow-[var(--shadow-float)]">
+          <div className="absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain rounded-[var(--radius-lg)] bg-white p-5 shadow-[var(--shadow-float)]">
             <div className="flex items-center justify-between">
               <Logo size={52} />
               <button
@@ -121,6 +122,23 @@ export function Nav({ page = 'home' }: { page?: 'home' | 'menu' }) {
                   {n.label}
                 </a>
               ))}
+              {count > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false)
+                    openCart()
+                  }}
+                  className="mt-2 flex min-h-12 items-center justify-between gap-2 rounded-[var(--radius-sm)] bg-card px-3 text-[17px] font-medium text-ink"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <ShoppingBag className="size-4 text-forest" aria-hidden /> Tu pedido
+                  </span>
+                  <span className="text-[15px] font-semibold text-forest tabular-nums">
+                    {count} · {money(total)}
+                  </span>
+                </button>
+              )}
               <a
                 href={SITE.mapsUrl}
                 target="_blank"
@@ -141,7 +159,7 @@ export function Nav({ page = 'home' }: { page?: 'home' | 'menu' }) {
 export function Footer() {
   return (
     <footer className="on-dark doodles bg-forest text-white">
-      <div className="container-page grid gap-12 pt-16 pb-10 md:grid-cols-[1.4fr_2fr]">
+      <div className="container-page grid gap-10 pt-12 pb-10 sm:gap-12 sm:pt-16 md:grid-cols-[1.4fr_2fr]">
         <div className="flex flex-col gap-5">
           <Logo size={80} />
           <p className="max-w-[340px] text-[15px] leading-relaxed text-on-forest-muted">{FOOTER.blurb}</p>

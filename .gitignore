@@ -7,3 +7,11 @@ dist
 .DS_Store
 *.log
 dist-vercel
+
+# Variantes de imagen generadas por scripts/build-images.mjs
+public/images/**/*-320.avif
+public/images/**/*-320.webp
+public/images/**/*-640.avif
+public/images/**/*-640.webp
+public/images/**/*-1080.avif
+public/images/**/*-1080.webp

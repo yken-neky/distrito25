@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 
 import { PHOTOS, type PhotoKey } from '../data'
+import { IMAGE_META } from '../generated/images'
 import { cx } from '../lib/hooks'
 
 // ---------------------------------------------------------------------------
@@ -22,6 +23,68 @@ export function Logo({ size = 64, className }: { size?: number; className?: stri
 }
 
 // ---------------------------------------------------------------------------
+// Imagen con srcset: usa las variantes AVIF/WebP que genera
+// scripts/build-images.mjs y deja el original como respaldo. Si una foto no
+// tiene variantes, se sirve tal cual.
+
+export function SmartImage({
+  src,
+  alt = '',
+  className,
+  sizes = '100vw',
+  eager,
+  width,
+  height,
+}: {
+  src: string
+  alt?: string
+  className?: string
+  sizes?: string
+  eager?: boolean
+  width?: number
+  height?: number
+}) {
+  const meta = IMAGE_META[src]
+  const base = src.replace(/\.(jpe?g|png|webp)$/i, '')
+  const loading = eager ? 'eager' : 'lazy'
+
+  if (!meta || meta.variants.length === 0) {
+    return (
+      <img
+        src={src}
+        alt={alt}
+        width={width ?? meta?.w}
+        height={height ?? meta?.h}
+        className={className}
+        draggable={false}
+        loading={loading}
+        decoding="async"
+      />
+    )
+  }
+
+  const srcSet = (ext: string) =>
+    [...meta.variants.map((w) => `${base}-${w}.${ext} ${w}w`), `${src} ${meta.w}w`].join(', ')
+
+  return (
+    <picture className="contents">
+      <source type="image/avif" srcSet={srcSet('avif')} sizes={sizes} />
+      <source type="image/webp" srcSet={srcSet('webp')} sizes={sizes} />
+      <img
+        src={src}
+        alt={alt}
+        width={width ?? meta.w}
+        height={height ?? meta.h}
+        className={className}
+        draggable={false}
+        loading={loading}
+        decoding="async"
+      />
+    </picture>
+  )
+}
+
+// ---------------------------------------------------------------------------
 // Foto: cada imagen pasa por PHOTOS en data.ts
 
 export function Photo({
@@ -30,22 +93,23 @@ export function Photo({
   alt,
   fit = 'contain',
   eager,
+  sizes,
 }: {
   name: PhotoKey
   className?: string
   alt?: string
   fit?: 'contain' | 'cover'
   eager?: boolean
+  sizes?: string
 }) {
   const p = PHOTOS[name]
   return (
-    <img
+    <SmartImage
       src={p.src}
       alt={alt ?? p.alt}
+      sizes={sizes ?? '100vw'}
+      eager={eager}
       className={cx('select-none', fit === 'contain' ? 'object-contain' : 'object-cover', className)}
-      draggable={false}
-      loading={eager ? 'eager' : 'lazy'}
-      decoding="async"
     />
   )
 }

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 
 
@@ -63,6 +63,8 @@ interface CartContextValue {
   count: number
   total: number
   open: boolean
+  /** Slug del último plato agregado; se limpia solo y sirve para el «Agregado ✓». */
+  lastAdded: string | null
   qtyOf: (slug: string) => number
   add: (item: CartInput) => void
   inc: (slug: string) => void
@@ -78,6 +80,10 @@ const CartContext = createContext<CartContextValue | null>(null)
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartLine[]>(readStored)
   const [open, setOpen] = useState(false)
+  const [lastAdded, setLastAdded] = useState<string | null>(null)
+  const addedTimer = useRef<number | undefined>(undefined)
+
+  useEffect(() => () => window.clearTimeout(addedTimer.current), [])
 
   useEffect(() => {
     try {
@@ -93,6 +99,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (found) return prev.map((l) => (l.slug === item.slug ? { ...l, qty: clampQty(l.qty + 1) } : l))
       return [...prev, { slug: item.slug, name: item.name, price: item.price, unit: item.unit ?? '', photo: item.photo, qty: 1 }]
     })
+    // Confirmación breve en la tarjeta y un toque corto en el móvil.
+    setLastAdded(item.slug)
+    window.clearTimeout(addedTimer.current)
+    addedTimer.current = window.setTimeout(() => setLastAdded(null), 1300)
+    if (typeof navigator.vibrate === 'function') navigator.vibrate(10)
   }, [])
 
   const inc = useCallback((slug: string) => {
@@ -117,6 +128,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       count,
       total,
       open,
+      lastAdded,
       qtyOf: (slug) => items.find((l) => l.slug === slug)?.qty ?? 0,
       add,
       inc,
@@ -126,7 +138,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       openCart: () => setOpen(true),
       closeCart: () => setOpen(false),
     }
-  }, [items, open, add, inc, dec, remove, clear])
+  }, [items, open, lastAdded, add, inc, dec, remove, clear])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

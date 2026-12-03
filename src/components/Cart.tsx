@@ -11,7 +11,7 @@ import { Button } from './Button'
 
 function Toast({ text, title }: { text: string; title: string }) {
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex justify-center px-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-[60] flex justify-center px-4">
       <motion.div
         role="status"
         aria-live="polite"
@@ -71,7 +71,7 @@ export function CartWidget() {
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             onClick={openCart}
             aria-label={`Ver el pedido: ${count} ${count === 1 ? 'producto' : 'productos'}, total ${money(total)}`}
-            className="round fixed right-4 bottom-4 z-40 inline-flex h-14 items-center gap-3 rounded-full bg-forest pr-5 pl-4 text-white shadow-[var(--shadow-float)] transition-colors hover:bg-forest-2 sm:right-6 sm:bottom-6"
+            className="round fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 inline-flex h-14 items-center justify-between gap-3 rounded-full bg-forest pr-5 pl-4 text-white shadow-[var(--shadow-float)] transition-colors hover:bg-forest-2 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:justify-start"
           >
             <span className="relative inline-flex">
               <ShoppingBag className="size-5" aria-hidden />
@@ -107,7 +107,7 @@ export function CartWidget() {
               transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
               className="absolute inset-y-0 right-0 flex w-full max-w-[430px] flex-col bg-paper shadow-[var(--shadow-drawer)]"
             >
-              <header className="flex items-start justify-between gap-4 border-b px-5 py-5">
+              <header className="flex items-start justify-between gap-4 border-b px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-4 sm:py-5">
                 <div>
                   <h2 id="carrito-titulo" className="font-display text-[24px] font-semibold">
                     Tu pedido
@@ -140,7 +140,7 @@ export function CartWidget() {
                 </div>
               ) : (
                 <>
-                  <ul className="flex-1 overflow-y-auto px-5">
+                  <ul className="flex-1 overflow-y-auto overscroll-contain px-5">
                     {items.map((line) => (
                       <li key={line.slug} className="flex gap-3 border-b py-4 last:border-b-0">
                         {line.photo ? (
@@ -162,12 +162,12 @@ export function CartWidget() {
                               type="button"
                               onClick={() => remove(line.slug)}
                               aria-label={`Quitar ${line.name} del pedido`}
-                              className="round -mt-1 flex size-8 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-card hover:text-tomato-ink"
+                              className="round -mt-1 flex size-10 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-card hover:text-tomato-ink sm:size-8"
                             >
                               <Trash2 className="size-4" aria-hidden />
                             </button>
                           </div>
-                          <p className="mt-0.5 text-[12px] text-muted">
+                          <p className="mt-0.5 line-clamp-1 text-[12px] text-muted">
                             {line.unit ? `${line.unit} · ` : ''}
                             {money(line.price)} c/u
                           </p>
@@ -178,7 +178,7 @@ export function CartWidget() {
                                 onClick={() => dec(line.slug)}
                                 disabled={line.qty <= 1}
                                 aria-label={`Quitar una unidad de ${line.name}`}
-                                className="round flex size-8 items-center justify-center rounded-full text-ink transition-colors hover:bg-card disabled:opacity-35"
+                                className="round flex size-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-card disabled:opacity-35 sm:size-8"
                               >
                                 <Minus className="size-3.5" aria-hidden />
                               </button>
@@ -188,7 +188,7 @@ export function CartWidget() {
                                 onClick={() => inc(line.slug)}
                                 disabled={line.qty >= MAX_QTY}
                                 aria-label={`Agregar una unidad de ${line.name}`}
-                                className="round flex size-8 items-center justify-center rounded-full text-ink transition-colors hover:bg-card disabled:opacity-35"
+                                className="round flex size-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-card disabled:opacity-35 sm:size-8"
                               >
                                 <Plus className="size-3.5" aria-hidden />
                               </button>
@@ -200,7 +200,7 @@ export function CartWidget() {
                     ))}
                   </ul>
 
-                  <footer className="border-t bg-card/60 px-5 py-5">
+                  <footer className="border-t bg-card/60 px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:py-5">
                     <div className="flex items-baseline justify-between">
                       <span className="text-[15px] text-muted">Total</span>
                       <span className="font-display text-[26px] font-semibold tabular-nums">{money(total)}</span>
@@ -215,7 +215,7 @@ export function CartWidget() {
                     </Button>
                     <div className="mt-3 flex items-center justify-between text-[12px] text-muted">
                       <span>Precios en pesos cubanos (CUP).</span>
-                      <button type="button" onClick={clear} className="font-medium underline underline-offset-2 hover:text-tomato-ink">
+                      <button type="button" onClick={clear} className="-my-2 py-2 font-medium underline underline-offset-2 hover:text-tomato-ink">
                         Vaciar carrito
                       </button>
                     </div>
