@@ -128,6 +128,13 @@ function clearAttempts(ip) {
   attempts.delete(ip);
 }
 
+// api/_lib/site-mode.ts
+function siteIsOpen() {
+  const mode = (process.env.VITE_SITE_MODE ?? "").trim().toLowerCase();
+  if (mode) return mode === "open";
+  return !process.env.VERCEL;
+}
+
 // api/_lib/store.ts
 var MENU_PATH = "data/menu.json";
 var LOCAL_DIR = ".local-data";
@@ -208,6 +215,7 @@ var MAX_ITEMS = 500;
 var MAX_IMAGE_BYTES = 2.5 * 1024 * 1024;
 var IMAGE_TYPES = /* @__PURE__ */ new Set(["image/webp", "image/jpeg", "image/png", "image/avif"]);
 async function handleApi(req) {
+  if (!siteIsOpen()) return errorJson(503, "El sitio est\xE1 cerrado por ahora", { closed: true });
   const route = req.path.replace(/^\/api\/?/, "").replace(/\/+$/, "");
   try {
     switch (route) {

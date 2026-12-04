@@ -63,6 +63,31 @@ nuevo despliegue para que las Functions la lean.
 `bun run dev` monta `/api/*` con la misma lógica que las Functions de Vercel, así
 que el panel se puede probar completo en local sin token ni cuenta.
 
+## Modo abierto o cerrado
+
+Una sola variable, `VITE_SITE_MODE`, decide qué se publica:
+
+```sh
+VITE_SITE_MODE=open     # la web normal
+VITE_SITE_MODE=closed   # pantalla de «sitio cerrado»
+```
+
+- **Sin la variable, cualquier build queda cerrado.** Es a propósito: si se
+  olvida en Vercel, no se publica la web terminada. En `bun run dev` el defecto
+  es abierto, salvo que definas `VITE_SITE_MODE=closed` en la terminal.
+- **Se resuelve en el build.** Vite sustituye el valor en el bundle, así que
+  cambiar de modo en Vercel es editar la variable y **redesplegar** (Deployments
+  → Redeploy). No hay interruptor en caliente. Ojo: el bundle se genera igual en
+  los dos modos (el código de las páginas sigue dentro del JS, aunque nunca se
+  monte ni se enlace), así que el cierre es de uso, no un borrado del sitio.
+- **Cierra también la API.** `api/_lib/site-mode.ts` lee la misma variable en
+  tiempo de ejecución: con el sitio cerrado, `/api/*` responde `503`
+  `{"error":"El sitio está cerrado por ahora"}`. El panel `/admin` queda
+  inaccesible mientras esté cerrado.
+- La pantalla de cerrado (`src/pages/Closed.tsx`) usa la paleta y el logotipo
+  del local, con la dirección, el horario y dos enlaces (Google Maps y correo),
+  y se marca `noindex` para no aparecer en buscadores.
+
 ### Cómo se compila la API
 
 Vercel recoge las funciones de `api/` **antes** del build y las ejecuta sin

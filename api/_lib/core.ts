@@ -10,6 +10,7 @@ import {
   tooManyAttempts,
 } from './auth'
 import { errorJson, isSameOrigin, json, readJson, type ApiRequest, type ApiResponse } from './http'
+import { siteIsOpen } from './site-mode'
 import { putPhoto, readMenu, storageMode, writeMenu } from './store'
 
 // ---------------------------------------------------------------------------
@@ -21,6 +22,9 @@ const MAX_IMAGE_BYTES = 2.5 * 1024 * 1024
 const IMAGE_TYPES = new Set(['image/webp', 'image/jpeg', 'image/png', 'image/avif'])
 
 export async function handleApi(req: ApiRequest): Promise<ApiResponse> {
+  // Con el sitio cerrado la API no hace nada: ni lee la carta ni deja entrar.
+  if (!siteIsOpen()) return errorJson(503, 'El sitio está cerrado por ahora', { closed: true })
+
   const route = req.path.replace(/^\/api\/?/, '').replace(/\/+$/, '')
   try {
     switch (route) {
