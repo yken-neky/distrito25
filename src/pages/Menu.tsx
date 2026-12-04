@@ -27,7 +27,6 @@ function ItemCard({ item }: { item: MenuItem }) {
             <img src="/images/distrito/logo.svg" alt="" className="size-[52%] opacity-40" />
           </div>
         )}
-        <AddControl item={item} size="sm" className="absolute right-2 bottom-2 hidden sm:inline-flex" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col self-stretch sm:mt-3">
         <div className="flex items-start justify-between gap-2">
@@ -35,8 +34,8 @@ function ItemCard({ item }: { item: MenuItem }) {
           <span className="hidden shrink-0 text-[15px] font-semibold tabular-nums sm:block">{money(item.price)}</span>
         </div>
         {item.unit && <p className="mt-0.5 line-clamp-1 text-[12px] text-muted sm:mt-1">{item.unit}</p>}
-        <div className="mt-auto flex items-center justify-between gap-2 pt-2 sm:hidden">
-          <span className="text-[15px] font-semibold tabular-nums">{money(item.price)}</span>
+        <div className="mt-auto flex items-center justify-between gap-2 pt-2 sm:justify-end">
+          <span className="text-[15px] font-semibold tabular-nums sm:hidden">{money(item.price)}</span>
           <AddControl item={item} size="sm" />
         </div>
       </div>
