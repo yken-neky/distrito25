@@ -29,3 +29,31 @@ Cloudflare solo se usa al compilar, para generar el Worker que sirve la SPA.
   en `src/components/Layout.tsx`; los estilos y la paleta en `src/styles.css`.
 - `src/worker/index.ts` solo expone `GET /api/health` y sirve los activos. No hay
   carrito ni pagos: los precios y la carta son de referencia.
+
+## La carta y el panel
+
+La carta publicada ya no se edita en el código: la sirve `/api/menu` y se
+administra desde `/admin` (nombre, precio, unidad, sección y foto).
+
+- **Dónde se guarda:** en Vercel Blob (`data/menu.json` y las fotos en
+  `productos/`). En desarrollo, en `.local-data/`, que está ignorado por git.
+- **Dónde vive la contraseña:** en la variable de entorno `ADMIN_PASSWORD` del
+  proyecto en Vercel, cifrada y legible solo por las Functions en ejecución. No
+  está en el repositorio ni en ninguna base de datos: para cambiarla se edita la
+  variable y se vuelve a desplegar.
+- **La sesión:** una cookie `d25_admin`, `HttpOnly` y firmada con `AUTH_SECRET`
+  (7 días). El servidor no guarda sesiones: solo verifica la firma.
+- **Semilla:** `src/menu.json` es la copia empaquetada en el build. Si la API no
+  responde (por ejemplo en el Worker de Cloudflare, que no tiene panel), el sitio
+  la usa y sigue funcionando.
+
+Variables necesarias (`bun run dev` las lee de `.env`):
+
+```sh
+ADMIN_PASSWORD=...     # contraseña del panel
+AUTH_SECRET=...        # openssl rand -base64 32
+BLOB_READ_WRITE_TOKEN= # lo inyecta Vercel al conectar Storage → Blob
+```
+
+`bun run dev` monta `/api/*` con la misma lógica que las Functions de Vercel, así
+que el panel se puede probar completo en local sin token ni cuenta.

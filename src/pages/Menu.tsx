@@ -6,7 +6,8 @@ import { ButtonLink } from '../components/Button'
 import { Reveal, SmartImage } from '../components/Display'
 import { SITE } from '../data'
 import { cx } from '../lib/hooks'
-import { MENU_COUNT, MENU_SECTIONS, money, type MenuItem } from '../menu'
+import { useMenuData } from '../lib/menu-data'
+import { money, type MenuItem } from '../menu'
 
 // ---------------------------------------------------------------------------
 // Tarjeta de producto
@@ -19,6 +20,7 @@ function ItemCard({ item }: { item: MenuItem }) {
           <SmartImage
             src={item.photo}
             alt={item.name}
+            variants={item.variants}
             sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 88px"
             className="size-full object-cover transition-transform duration-[var(--duration-slow)] ease-[var(--ease-out)] sm:group-hover:scale-[1.04]"
           />
@@ -68,6 +70,7 @@ function FilterChip({ selected, onClick, children }: { selected: boolean; onClic
 export function MenuPage() {
   const [active, setActive] = useState<string>('todo')
   const [query, setQuery] = useState('')
+  const { sections: allSections, count: totalCount } = useMenuData()
 
   useEffect(() => {
     document.title = 'Menú · Distrito 25, Vedado, La Habana'
@@ -75,10 +78,11 @@ export function MenuPage() {
 
   const q = query.trim().toLowerCase()
   const shown = useMemo(() => {
-    return MENU_SECTIONS.filter((s) => active === 'todo' || s.id === active)
+    return allSections
+      .filter((s) => active === 'todo' || s.id === active)
       .map((s) => (q ? { ...s, items: s.items.filter((i) => i.name.toLowerCase().includes(q)) } : s))
       .filter((s) => s.items.length > 0)
-  }, [active, q])
+  }, [active, q, allSections])
   const results = shown.reduce((n, s) => n + s.items.length, 0)
 
   return (
@@ -95,7 +99,7 @@ export function MenuPage() {
             </h1>
             <p className="mt-4 max-w-[520px] text-[15.5px] leading-[1.7] text-on-forest-muted sm:mt-5 sm:text-[16px] sm:leading-[1.75]">
               Todo lo que sale de la cocina de Distrito 25: entrantes, tacos, burritos, platos fuertes, mariscos, pizzas y
-              bebidas. {MENU_COUNT} platos en total, servidos todos los días hasta la medianoche.
+              bebidas. {totalCount} platos en total, servidos todos los días hasta la medianoche.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap">
               <ButtonLink href={SITE.mapsUrl} target="_blank" rel="noreferrer" size="lg" className="w-full sm:w-auto" iconRight={<ArrowUpRight className="size-4" aria-hidden />}>
@@ -157,7 +161,7 @@ export function MenuPage() {
             <FilterChip selected={active === 'todo'} onClick={() => setActive('todo')}>
               Todo
             </FilterChip>
-            {MENU_SECTIONS.map((s) => (
+            {allSections.map((s) => (
               <FilterChip key={s.id} selected={active === s.id} onClick={() => setActive(s.id)}>
                 {s.name}
               </FilterChip>
@@ -174,7 +178,7 @@ export function MenuPage() {
           <div className="rounded-[var(--radius-md)] border bg-white px-5 py-10 text-center">
             <p className="font-display text-[20px] font-semibold">No encontramos ese plato</p>
             <p className="mt-2 text-[14px] leading-relaxed text-muted">
-              Prueba con otra palabra o mira la carta completa: {MENU_COUNT} platos, de los entrantes al postre.
+              Prueba con otra palabra o mira la carta completa: {totalCount} platos, de los entrantes al postre.
             </p>
             <button
               type="button"

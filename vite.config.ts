@@ -1,12 +1,19 @@
 import { cloudflare } from '@cloudflare/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 
-// El plugin de Cloudflare compila el Worker en `build`. En `dev` se omite para
-// que el servidor local no dependa del runtime de workerd: la página es
-// estática y no llama a la API en desarrollo.
-export default defineConfig(({ command }) => ({
-  plugins: [react(), tailwindcss(), ...(command === 'build' ? [cloudflare()] : [])],
-  server: { port: 5308, strictPort: false },
-}))
+import { localApi } from './scripts/dev-api'
+
+// El plugin de Cloudflare compila el Worker en `build`. En `dev` se cambia por
+// un middleware que sirve /api/* con la misma lógica de api/_lib, de modo que
+// el panel /admin funcione en local sin token de Vercel Blob.
+export default defineConfig(({ command, mode }) => {
+  // En desarrollo, .env alimenta la API (contraseña y secreto de sesión).
+  if (command === 'serve') Object.assign(process.env, loadEnv(mode, process.cwd(), ''))
+
+  return {
+    plugins: [react(), tailwindcss(), ...(command === 'build' ? [cloudflare()] : [localApi()])],
+    server: { port: 5308, strictPort: false },
+  }
+})

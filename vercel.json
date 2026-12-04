@@ -4,5 +4,5 @@
   "installCommand": "bun install",
   "buildCommand": "bun run build:vercel",
   "outputDirectory": "dist-vercel",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
 }

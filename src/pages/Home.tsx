@@ -22,6 +22,7 @@ import {
   type Dish,
 } from '../data'
 import { cx } from '../lib/hooks'
+import { useMenuData } from '../lib/menu-data'
 
 const money = (n: number) => `${n.toLocaleString('es-ES')} $`
 
@@ -217,7 +218,11 @@ function DishCard({ dish }: { dish: Dish }) {
 }
 
 function Favorites() {
-  const dishes = FAVORITES.map(bySlug).filter((d): d is Dish => Boolean(d))
+  const { priceOf } = useMenuData()
+  // El precio manda la carta publicada; la portada solo elige qué platos luce.
+  const dishes = FAVORITES.map(bySlug)
+    .filter((d): d is Dish => Boolean(d))
+    .map((d) => ({ ...d, price: priceOf(d.slug) ?? d.price }))
   return (
     <section className="bg-lime" aria-labelledby="imperdibles">
       <div className="container-page py-12 sm:py-16 md:py-20">
@@ -248,7 +253,9 @@ function Favorites() {
 
 function MenuSection() {
   const [active, setActive] = useState<CategoryId | 'todo'>('todo')
-  const dishes = active === 'todo' ? MENU : MENU.filter((d) => d.category === active)
+  const { priceOf } = useMenuData()
+  const base = active === 'todo' ? MENU : MENU.filter((d) => d.category === active)
+  const dishes = base.map((d) => ({ ...d, price: priceOf(d.slug) ?? d.price }))
   const current = CATEGORIES.find((c) => c.id === active)
 
   return (

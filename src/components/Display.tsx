@@ -35,6 +35,7 @@ export function SmartImage({
   eager,
   width,
   height,
+  variants,
 }: {
   src: string
   alt?: string
@@ -43,10 +44,30 @@ export function SmartImage({
   eager?: boolean
   width?: number
   height?: number
+  /** Variantes ya optimizadas (fotos subidas desde el panel). */
+  variants?: { w: number; url: string }[]
 }) {
   const meta = IMAGE_META[src]
   const base = src.replace(/\.(jpe?g|png|webp)$/i, '')
   const loading = eager ? 'eager' : 'lazy'
+
+  if (variants && variants.length > 1) {
+    const sorted = [...variants].sort((a, b) => a.w - b.w)
+    return (
+      <img
+        src={src}
+        srcSet={sorted.map((v) => `${v.url} ${v.w}w`).join(', ')}
+        sizes={sizes}
+        alt={alt}
+        width={width}
+        height={height}
+        className={className}
+        draggable={false}
+        loading={loading}
+        decoding="async"
+      />
+    )
+  }
 
   if (!meta || meta.variants.length === 0) {
     return (
