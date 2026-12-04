@@ -2,7 +2,7 @@ import type { MenuFile } from '../../src/lib/menu-types'
 
 // ---------------------------------------------------------------------------
 // Dónde vive la carta:
-//   - Vercel con Blob conectado → Vercel Blob (BLOB_READ_WRITE_TOKEN).
+//   - Vercel con Blob conectado → Vercel Blob (OIDC o BLOB_READ_WRITE_TOKEN).
 //   - Desarrollo local        → .local-data/ en el proyecto (ignorado por git).
 //   - Vercel sin Blob         → error claro; nunca se escribe en el disco de
 //                               la función, que es de solo lectura.
@@ -13,7 +13,10 @@ const LOCAL_DIR = '.local-data'
 export type StorageMode = 'blob' | 'local' | 'unconfigured'
 
 export function storageMode(): StorageMode {
-  if (process.env.BLOB_READ_WRITE_TOKEN) return 'blob'
+  // Vercel autentica el SDK de dos formas: OIDC (BLOB_STORE_ID + el
+  // VERCEL_OIDC_TOKEN que rota solo) o un token estático. Al conectar el
+  // almacén al proyecto basta con que exista una de las dos.
+  if (process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID) return 'blob'
   return process.env.VERCEL ? 'unconfigured' : 'local'
 }
 

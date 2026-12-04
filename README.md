@@ -52,8 +52,30 @@ Variables necesarias (`bun run dev` las lee de `.env`):
 ```sh
 ADMIN_PASSWORD=...     # contraseña del panel
 AUTH_SECRET=...        # openssl rand -base64 32
-BLOB_READ_WRITE_TOKEN= # lo inyecta Vercel al conectar Storage → Blob
+BLOB_STORE_ID=...      # lo inyecta Vercel al conectar Storage → Blob
+BLOB_READ_WRITE_TOKEN= # idem (o se usa OIDC con VERCEL_OIDC_TOKEN)
 ```
+
+En Vercel solo hay que escribir a mano las dos primeras; las del Blob aparecen
+solas al conectar el almacén al proyecto. Toda variable nueva necesita un
+nuevo despliegue para que las Functions la lean.
 
 `bun run dev` monta `/api/*` con la misma lógica que las Functions de Vercel, así
 que el panel se puede probar completo en local sin token ni cuenta.
+
+### Cómo se compila la API
+
+Vercel recoge las funciones de `api/` **antes** del build y las ejecuta sin
+empaquetar como ESM de Node; un import relativo sin extensión (`./_lib/core`)
+revienta allí con `ERR_MODULE_NOT_FOUND` (500 en todos los endpoints) aunque en
+local funcione. Por eso el código fuente vive en `api/_src/` y `api/_lib/` (las
+carpetas con guion bajo no se publican como funciones) y los archivos de `api/`
+son bundles autocontenidos:
+
+```sh
+bun run build:api    # api/_src/*.ts → api/{menu,session,upload}.js
+```
+
+Esos tres `.js` **se commitean** (Vercel solo despliega lo que ya está en el
+repo) y hay que regenerarlos con `bun run build:api` cada vez que se toque
+cualquier archivo de `api/`. `bun run build:vercel` ya lo hace por ti.
